@@ -65,7 +65,7 @@ export const StampHistoryTable: React.FC<StampHistoryTableProps> = ({
             Aún no hay sellos registrados
           </p>
           <p className="text-[11px] text-gray-500 max-w-xs mx-auto mt-0.5">
-            Realiza tu compra igual o superior a $15.000 en Taju Coffee House y presenta tu QR al barista.
+            Realiza tu compra igual o superior a $15.000 en Taju Coffe House y presenta tu QR al barista.
           </p>
         </div>
       ) : (

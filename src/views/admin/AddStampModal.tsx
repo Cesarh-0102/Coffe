@@ -81,7 +81,7 @@ export const AddStampModal: React.FC<AddStampModalProps> = ({
                 Asignar Sello de Compra
               </h3>
               <p className="text-[10px] font-mono text-gray-400">
-                OCC Target: v{card.version} · Taju Coffee House
+                OCC Target: v{card.version} · Taju Coffe House
               </p>
             </div>
           </div>

@@ -109,13 +109,15 @@ export function useAdminController(adminUser: UserProfile | null) {
             customerName: data.customerName || 'Cliente Taju',
             documentNumber: data.documentNumber || '',
             phone: data.phone || '',
-            branch: data.branch || 'Sede Chapinero (Cra 7 #54-20)',
+            branch: data.branch && !data.branch.includes('Chapinero') ? data.branch : 'Calle 5#5-87 detrás de la tarima Juancho Rois',
             memberCode: data.memberCode || `#${docSnap.id.slice(0, 4).toUpperCase()}-TJ`,
             memberSince: data.memberSince || 'Mar 2023',
             loyaltyLevel: data.loyaltyLevel || 'NIVEL GOLD',
             stampsCount: typeof data.stampsCount === 'number' ? data.stampsCount : 0,
             totalCyclesCompleted: typeof data.totalCyclesCompleted === 'number' ? data.totalCyclesCompleted : 0,
-            totalVisits: typeof data.totalVisits === 'number' ? data.totalVisits : 1,
+            totalVisits:
+              ((typeof data.totalCyclesCompleted === 'number' ? data.totalCyclesCompleted : 0) * 8) +
+              (typeof data.stampsCount === 'number' ? data.stampsCount : 0),
             favoriteDrinkNotes: data.favoriteDrinkNotes,
             lastStampNotes: data.lastStampNotes || 'Americano Doble',
             lastStampTime: data.lastStampTime || 'Hoy 10:24 AM',
@@ -384,6 +386,7 @@ export function useAdminController(adminUser: UserProfile | null) {
             ...base,
             stampsCount: result.newStampsCount,
             totalCyclesCompleted: result.totalCyclesCompleted,
+            totalVisits: (result.totalCyclesCompleted * 8) + result.newStampsCount,
             version: result.newVersion,
           };
         });
@@ -457,7 +460,7 @@ export function useAdminController(adminUser: UserProfile | null) {
     try {
       const newProfile = await registerCustomer(payload);
       
-      setActionSuccess(`¡Cliente ${payload.name} emitido con éxito en Taju Coffee!`);
+      setActionSuccess(`¡Cliente ${payload.name} emitido con éxito en Taju Coffe House!`);
       setIsRegisterModalOpen(false);
       
       // Consultar tarjeta recién creada

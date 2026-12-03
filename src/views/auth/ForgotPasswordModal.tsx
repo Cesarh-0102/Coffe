@@ -84,7 +84,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 Recuperar Contraseña
               </h3>
               <p className="text-[11px] text-gray-500 font-sans">
-                Taju Coffee House · Envío de enlace seguro por correo
+                Taju Coffe House · Envío de enlace seguro por correo
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           /* Formulario de Solicitud */
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <p className="text-xs text-gray-600 font-sans leading-relaxed">
-              Ingresa el correo electrónico o número de cédula asociado a tu cuenta en Taju Coffee House. Te enviaremos un correo con el enlace oficial para crear tu nueva clave.
+              Ingresa el correo electrónico o número de cédula asociado a tu cuenta en Taju Coffe House. Te enviaremos un correo con el enlace oficial para crear tu nueva clave.
             </p>
 
             {/* Mensaje de Error */}

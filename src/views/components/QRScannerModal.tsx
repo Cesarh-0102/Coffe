@@ -141,7 +141,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
               <h3 className="font-display font-extrabold text-base text-[#16191C]">
                 Escanear QR de Cliente
               </h3>
-              <p className="text-[10px] text-gray-400 font-sans">Taju Coffee House · POS Chapinero</p>
+              <p className="text-[10px] text-gray-400 font-sans">Taju Coffe House · Calle 5#5-87 detrás de la tarima Juancho Rois</p>
             </div>
           </div>
           <button

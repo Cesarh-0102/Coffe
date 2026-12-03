@@ -112,7 +112,7 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
     for (const d of allUsersSnap.docs) {
       const uData = d.data();
       const uEmail = (uData.email || '').trim().toLowerCase();
-      if (uEmail && uEmail === googleEmail) {
+      if (uEmail && uEmail === googleEmail && uData.profileCompleted !== false) {
         matchedDocId = d.id;
         matchedUserData = uData;
         break;
@@ -146,20 +146,20 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
     console.warn('[authService] Error buscando usuario por correo en Firestore:', findErr);
   }
 
-  // Determinar el UID objetivo: si ya existe en Firestore con ese correo, USAR ESE MISMO ID (sin crear duplicados)
-  const targetUid = matchedDocId || googleUid;
-  const userDocRef = doc(db, 'users', targetUid);
+  // 2. Si el correo está registrado en la base de datos ('users' o 'loyaltyCards'), vincular y permitir acceso
+  if (matchedDocId && matchedUserData) {
+    const targetUid = matchedDocId;
+    const userDocRef = doc(db, 'users', targetUid);
 
-  let existingUserSnap = null;
-  try {
-    existingUserSnap = await getDocFromServer(userDocRef);
-  } catch (_) {
+    let existingUserSnap = null;
     try {
-      existingUserSnap = await getDoc(userDocRef);
-    } catch (_) {}
-  }
+      existingUserSnap = await getDocFromServer(userDocRef);
+    } catch (_) {
+      try {
+        existingUserSnap = await getDoc(userDocRef);
+      } catch (_) {}
+    }
 
-  if ((existingUserSnap && existingUserSnap.exists()) || matchedUserData) {
     const data = (existingUserSnap && existingUserSnap.exists()) ? existingUserSnap.data() : matchedUserData;
     const role: UserRole = (isAdminEmail || data.role === 'admin') ? 'admin' : 'customer';
 
@@ -174,16 +174,6 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
         existingCardData = cardSnap.data();
       }
     } catch (_) {}
-
-    const isProfileCompleted =
-      role === 'admin'
-        ? true
-        : data.profileCompleted !== undefined
-        ? Boolean(data.profileCompleted)
-        : Boolean(
-            (data.documentNumber || existingCardData?.documentNumber) &&
-            (data.phone || existingCardData?.phone)
-          );
 
     const profile: UserProfile = {
       uid: targetUid,
@@ -200,7 +190,7 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
       loyaltyLevel: data.loyaltyLevel || existingCardData?.loyaltyLevel || 'NIVEL GOLD',
       memberSince: data.memberSince || existingCardData?.memberSince || 'Mar 2023',
       authProvider: 'google',
-      profileCompleted: isProfileCompleted,
+      profileCompleted: true,
       createdAt: data.createdAt || nowIso,
       updatedAt: nowIso,
     };
@@ -219,7 +209,7 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
       customerName: profile.displayName,
       documentNumber: profile.documentNumber || 'CC •••• 7821',
       phone: profile.phone || '+57 312 ••• 9021',
-      branch: existingCardData?.branch || 'Sede Chapinero (Cra 7 #54-20)',
+      branch: 'Calle 5#5-87 detrás de la tarima Juancho Rois',
       memberCode: existingCardData?.memberCode || `#${cleanDocDigits.slice(-4) || targetUid.slice(0, 4).toUpperCase()}-TJ`,
       memberSince: existingCardData?.memberSince || 'Mar 2023',
       loyaltyLevel: existingCardData?.loyaltyLevel || 'NIVEL GOLD',
@@ -243,8 +233,9 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
     return profile;
   }
 
-  // 4. CASO: Es un Administrador inicial
+  // 3. CASO: Es un Administrador autorizado por correo
   if (isAdminEmail) {
+    const adminDocRef = doc(db, 'users', googleUid);
     await ensureAdminDoc(googleUid, googleEmail);
     const adminProfile: UserProfile = {
       uid: googleUid,
@@ -256,25 +247,19 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
       profileCompleted: true,
       createdAt: nowIso,
     };
-    await setDoc(userDocRef, sanitizeFirestorePayload(adminProfile), { merge: true });
+    await setDoc(adminDocRef, sanitizeFirestorePayload(adminProfile), { merge: true });
     return adminProfile;
   }
 
-  // 5. CASO: Usuario nuevo que no existía en la base de datos
-  // Retorna con profileCompleted: false para que complete sus datos en el formulario
-  const newProfile: UserProfile = {
-    uid: googleUid,
-    email: googleEmail,
-    displayName: googleDisplayName || 'Cliente Taju',
-    role: 'customer',
-    loyaltyLevel: 'NIVEL GOLD',
-    memberSince: 'Mar 2023',
-    authProvider: 'google',
-    profileCompleted: false,
-    createdAt: nowIso,
-  };
+  // 4. CASO: Correo NO registrado en la base de datos por el Administrador
+  // No se permite el acceso ni se muestra formulario de registro; se cierra la sesión inmediatamente.
+  try {
+    await signOut(auth);
+  } catch (_) {}
 
-  return newProfile;
+  throw new Error(
+    `El correo "${googleEmail}" no se encuentra registrado en la base de datos de Taju Coffe House. Solo los usuarios registrados por el administrador pueden ingresar.`
+  );
 }
 
 export async function getOrCreateUserProfile(firebaseUser: FirebaseUser): Promise<UserProfile> {
@@ -337,7 +322,7 @@ export async function initializeLoyaltyCardForCustomer(
     customerName,
     documentNumber: cleanDoc,
     phone: options?.phone || '+57 312 ••• 9021',
-    branch: 'Sede Chapinero (Cra 7 #54-20)',
+    branch: 'Calle 5#5-87 detrás de la tarima Juancho Rois',
     memberCode: `#${shortCode}-TJ`,
     memberSince: 'Mar 2023',
     loyaltyLevel: 'NIVEL GOLD',
@@ -432,7 +417,7 @@ export async function registerCustomer(payload: CustomerRegistrationPayload): Pr
       await secondaryAuth.signOut();
     } catch (_) {}
   } catch (authErr: any) {
-    console.warn('[registerCustomer] Auth account creation warning (may already exist or restricted):', authErr.code);
+    // Silenciado ya que Firestore es la Fuente Única de Verdad y maneja el perfil y tarjeta
   }
 
   const finalUid = createdFirebaseUid || customerId;
@@ -731,21 +716,7 @@ export async function loginWithEmail(identifier: string, pass: string): Promise<
     }
   }
 
-  // 4. Fallback directo con Firebase Auth si el cliente no estaba en Firestore pero ingresó un correo
-  if (lowerId.includes('@')) {
-    try {
-      const userCred = await signInWithEmailAndPassword(auth, cleanId, cleanPass);
-      if (userCred.user) {
-        return getOrCreateUserProfile(userCred.user);
-      }
-    } catch (authErr: any) {
-      if (authErr.code === 'auth/wrong-password' || authErr.code === 'auth/invalid-credential') {
-        throw new Error('Contraseña incorrecta. Haz clic en "¿Olvidaste tu contraseña?" para restablecerla.');
-      }
-    }
-  }
-
-  throw new Error(`No se encontró ningún cliente registrado con el correo o la cédula "${cleanId}". Por favor regístrate o verifica tus datos.`);
+  throw new Error(`No se encontró ningún cliente registrado con el correo o la cédula "${cleanId}". Solo los usuarios registrados por el administrador pueden ingresar.`);
 }
 
 /**
@@ -1069,15 +1040,46 @@ export async function loginWithGoogle(): Promise<UserProfile> {
     return profile;
   } catch (error: any) {
     if (error?.code === 'auth/account-exists-with-different-credential') {
-      const email = error.customData?.email || error.email;
+      const email = (error.customData?.email || error.email || '').trim().toLowerCase();
       const credential = GoogleAuthProvider.credentialFromError(error);
-      const linkErr: any = new Error(
-        `El correo ${email || ''} ya está registrado con contraseña. Ingresa tu contraseña actual para vincular tu cuenta de Google y acceder al mismo usuario.`
-      );
-      linkErr.code = 'auth/account-exists-with-different-credential';
-      linkErr.email = email;
-      linkErr.credential = credential;
-      throw linkErr;
+
+      if (email && credential) {
+        try {
+          let storedPassword: string | null = null;
+          const usersCol = collection(db, 'users');
+          const allUsersSnap = await getDocs(usersCol);
+          for (const d of allUsersSnap.docs) {
+            const data = d.data();
+            if ((data.email || '').trim().toLowerCase() === email && data.password) {
+              storedPassword = data.password;
+              break;
+            }
+          }
+
+          if (!storedPassword) {
+            const cardsCol = collection(db, 'loyaltyCards');
+            const allCardsSnap = await getDocs(cardsCol);
+            for (const cd of allCardsSnap.docs) {
+              const cData = cd.data();
+              if ((cData.customerEmail || '').trim().toLowerCase() === email && cData.password) {
+                storedPassword = cData.password;
+                break;
+              }
+            }
+          }
+
+          if (storedPassword) {
+            const existingCred = await signInWithEmailAndPassword(auth, email, storedPassword);
+            await linkWithCredential(existingCred.user, credential);
+            const profile = await linkOrRetrieveGoogleUserProfile(existingCred.user);
+            return profile;
+          }
+        } catch (linkErr) {
+          console.warn('[authService] Error en vinculación automática de cuenta:', linkErr);
+        }
+      }
+
+      throw new Error(`El correo ${email || ''} ya está registrado. Por favor inicia sesión con correo y contraseña.`);
     }
     // Manejo seguro si el usuario cierra manualmente la ventana emergente de Google
     if (
@@ -1263,7 +1265,7 @@ export async function completeGoogleCustomerProfile(
       customerName: cleanName,
       documentNumber: cleanDoc,
       phone: cleanPhone,
-      branch: existingCardData?.branch || 'Sede Chapinero (Cra 7 #54-20)',
+      branch: 'Calle 5#5-87 detrás de la tarima Juancho Rois',
       memberCode: existingCardData?.memberCode || `#${cleanDocDigits.slice(-4) || uid.slice(0, 4).toUpperCase()}-TJ`,
       memberSince: existingCardData?.memberSince || 'Mar 2023',
       loyaltyLevel: existingCardData?.loyaltyLevel || 'NIVEL GOLD',

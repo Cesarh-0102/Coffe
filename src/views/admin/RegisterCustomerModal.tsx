@@ -82,7 +82,7 @@ export const RegisterCustomerModal: React.FC<RegisterCustomerModalProps> = ({
         grantWelcomeStamp,
       });
     } catch (err: any) {
-      setFormError(err.message || 'Error registrando cliente en Taju Coffee House.');
+      setFormError(err.message || 'Error registrando cliente en Taju Coffe House.');
     }
   };
 
@@ -141,7 +141,7 @@ export const RegisterCustomerModal: React.FC<RegisterCustomerModalProps> = ({
                     1. Datos del Cliente
                   </h3>
                   <p className="text-[10px] text-gray-500 font-sans">
-                    Identificación rápida para vinculación en sistema POS
+                    Identificación rápida para vinculación de tarjeta de fidelidad
                   </p>
                 </div>
               </div>

@@ -142,18 +142,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
     <div className="min-h-screen bg-[#F5F6F8] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         
-        {/* Logotipo Oficial Circular Taju Coffee House */}
+        {/* Logotipo Oficial Circular Taju Coffe House */}
         <div className="text-center">
           <div className="inline-block relative mb-3">
             <img
               src="/assets/aistudio/image_4501393a.png"
-              alt="Taju Coffee House Logo"
+              alt="Taju Coffe House Logo"
               className="w-24 h-24 rounded-full mx-auto object-cover shadow-xl border-2 border-amber-900/30"
             />
           </div>
 
           <h1 className="font-display font-extrabold text-2xl tracking-tight text-[#16191C]">
-            Taju Coffee House
+            Taju Coffe House
           </h1>
           <p className="mt-0.5 text-xs text-[#D8470A] font-sans font-bold uppercase tracking-widest">
             Specialty Coffee · Tarjeta de Fidelidad Digital
@@ -259,7 +259,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <span>Verificando credenciales...</span>
               ) : (
                 <>
-                  <span>Ingresar a Taju Coffee</span>
+                  <span>Ingresar a Taju Coffe House</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -315,11 +315,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </button>
           )}
 
-          {/* Botón para Instalar Aplicación (Tutorial Android / iPhone) */}
+          {/* Botón para Instalar Aplicación (Tutorial Android / iPhone - Solo visible en celular) */}
           <button
             type="button"
             onClick={() => setIsInstallModalOpen(true)}
-            className="w-full mt-3 bg-amber-50 hover:bg-amber-100 text-amber-900 font-sans font-bold text-xs py-2.5 px-4 rounded-xl border border-amber-200/80 flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs"
+            className="md:hidden w-full mt-3 bg-amber-50 hover:bg-amber-100 text-amber-900 font-sans font-bold text-xs py-2.5 px-4 rounded-xl border border-amber-200/80 flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs"
           >
             <Download className="w-4 h-4 text-[#D8470A]" />
             <span>Instalar Aplicación en Celular</span>
@@ -329,7 +329,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
         {/* Info pie */}
         <p className="mt-4 text-center text-[11px] text-gray-400 font-sans">
-          Taju Coffee House · Cra 7 #54-20, Sede Chapinero · Bogotá
+          Taju Coffe House · Calle 5#5-87 detrás de la tarima Juancho Rois
         </p>
       </div>
 

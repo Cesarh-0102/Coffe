@@ -249,7 +249,7 @@ export const BusinessAnalyticsView: React.FC<BusinessAnalyticsViewProps> = ({
                 </span>
               </div>
               <p className="text-xs text-gray-500 font-sans mt-0.5">
-                Seguimiento analítico de sellos emitidos, concurrencia de clientes y retención en Taju Coffee House.
+                Seguimiento analítico de sellos emitidos, concurrencia de clientes y retención en Taju Coffe House.
               </p>
             </div>
           </div>

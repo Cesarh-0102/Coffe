@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Taju Coffee House - Fidelidad",
-  "short_name": "Taju Coffee",
-  "description": "Aplicación oficial de fidelización de Taju Coffee House. Acumula 8 sellos con tus compras de café de especialidad y reclama premios de cortesía.",
+  "name": "Taju Coffe House - Fidelidad",
+  "short_name": "Taju Coffe House",
+  "description": "Aplicación oficial de fidelización de Taju Coffe House (Calle 5#5-87 detrás de la tarima Juancho Rois). Acumula 8 sellos con tus compras de café de especialidad y reclama premios de cortesía.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

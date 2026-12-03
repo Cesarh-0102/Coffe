@@ -137,18 +137,18 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
     <div className="min-h-screen bg-[#F5F6F8] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         
-        {/* Cabecera con Logotipo Oficial Taju Coffee House */}
+        {/* Cabecera con Logotipo Oficial Taju Coffe House */}
         <div className="text-center">
           <div className="inline-block relative mb-3">
             <img
               src="/assets/aistudio/image_4501393a.png"
-              alt="Taju Coffee House Logo"
+              alt="Taju Coffe House Logo"
               className="w-24 h-24 rounded-full mx-auto object-cover shadow-xl border-2 border-amber-900/30"
             />
           </div>
 
           <h1 className="font-display font-extrabold text-2xl tracking-tight text-[#16191C]">
-            Taju Coffee House
+            Taju Coffe House
           </h1>
           <p className="mt-0.5 text-xs text-[#D8470A] font-sans font-bold uppercase tracking-widest">
             Restablecer Contraseña Oficial
@@ -196,7 +196,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
                   ¡Contraseña actualizada con éxito!
                 </h3>
                 <p className="text-xs text-gray-600 font-sans mt-1.5 leading-relaxed">
-                  Tu nueva contraseña ha sido sincronizada en la base de datos de <strong>Taju Coffee House</strong>. Ya puedes ingresar con tu cuenta.
+                  Tu nueva contraseña ha sido sincronizada en la base de datos de <strong>Taju Coffe House</strong>. Ya puedes ingresar con tu cuenta.
                 </p>
               </div>
 

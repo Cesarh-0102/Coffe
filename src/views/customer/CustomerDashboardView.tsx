@@ -56,15 +56,15 @@ export const CustomerDashboardView: React.FC<CustomerDashboardViewProps> = ({ us
           <div className="flex items-center space-x-2.5">
             <img
               src="/assets/aistudio/image_4501393a.png"
-              alt="Taju Coffee House"
+              alt="Taju Coffe House"
               className="w-10 h-10 rounded-full object-cover shadow-xs border border-amber-900/20"
             />
             <div>
               <h2 className="font-display font-bold text-sm text-[#16191C] leading-tight">
-                Taju Coffee House
+                Taju Coffe House
               </h2>
               <p className="text-[10px] text-gray-500 font-sans uppercase tracking-wider">
-                📍 BOGOTÁ · SEDE CHAPINERO
+                📍 Calle 5#5-87 detrás de la tarima Juancho Rois
               </p>
             </div>
           </div>
@@ -147,7 +147,7 @@ export const CustomerDashboardView: React.FC<CustomerDashboardViewProps> = ({ us
           <div className="bg-white rounded-xl p-3.5 border border-gray-200/80 shadow-2xs">
             <div className="flex items-center space-x-2 text-[#D8470A] font-bold text-[11px] uppercase tracking-wider mb-1">
               <CheckCircle className="w-3.5 h-3.5" />
-              <span>PROGRAMA DE FIDELIDAD ARTESANAL TAJU COFFEE</span>
+              <span>PROGRAMA DE FIDELIDAD ARTESANAL TAJU COFFE HOUSE</span>
             </div>
             <p className="text-[11px] text-gray-500 font-sans leading-relaxed">
               Los sellos no vencen. Cada compra igual o superior a $15.000 califica para 1 sello por orden.

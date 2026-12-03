@@ -108,13 +108,15 @@ export async function fetchCardFromServer(customerId: string): Promise<LoyaltyCa
         customerName: data.customerName || 'Cliente Taju',
         documentNumber: data.documentNumber || '',
         phone: data.phone || '',
-        branch: data.branch || 'Sede Chapinero (Cra 7 #54-20)',
+        branch: data.branch && !data.branch.includes('Chapinero') ? data.branch : 'Calle 5#5-87 detrás de la tarima Juancho Rois',
         memberCode: data.memberCode || `#${(data.customerId || snap.id).slice(0, 4).toUpperCase()}-TJ`,
         memberSince: data.memberSince || 'Mar 2023',
         loyaltyLevel: data.loyaltyLevel || 'NIVEL GOLD',
         stampsCount: typeof data.stampsCount === 'number' ? data.stampsCount : 0,
         totalCyclesCompleted: typeof data.totalCyclesCompleted === 'number' ? data.totalCyclesCompleted : 0,
-        totalVisits: typeof data.totalVisits === 'number' ? data.totalVisits : 1,
+        totalVisits:
+          ((typeof data.totalCyclesCompleted === 'number' ? data.totalCyclesCompleted : 0) * MAX_STAMPS_PER_CYCLE) +
+          (typeof data.stampsCount === 'number' ? data.stampsCount : 0),
         favoriteDrinkNotes: data.favoriteDrinkNotes,
         lastStampNotes: data.lastStampNotes || 'Americano Doble',
         lastStampTime: data.lastStampTime || 'Hoy 10:24 AM',
@@ -177,7 +179,7 @@ export async function addStampWithTransaction(
           customerEmail: `cliente.${customerId}@taju.co`,
           documentNumber: '',
           phone: '',
-          branch: 'Sede Chapinero (Cra 7 #54-20)',
+          branch: 'Calle 5#5-87 detrás de la tarima Juancho Rois',
           memberCode: `#${customerId.slice(0, 4).toUpperCase()}-TJ`,
           memberSince: 'Mar 2023',
           loyaltyLevel: 'NIVEL GOLD',
@@ -193,7 +195,6 @@ export async function addStampWithTransaction(
 
       const currentStamps = typeof currentData.stampsCount === 'number' ? currentData.stampsCount : 0;
       let totalCycles = typeof currentData.totalCyclesCompleted === 'number' ? currentData.totalCyclesCompleted : 0;
-      const totalVisits = (typeof currentData.totalVisits === 'number' ? currentData.totalVisits : 0) + 1;
 
       const nextStampNumber = currentStamps + 1;
       let newStampsCount = nextStampNumber;
@@ -210,6 +211,7 @@ export async function addStampWithTransaction(
         currentStampsDates[nextStampNumber] = 'Hoy';
       }
 
+      const totalVisits = (totalCycles * MAX_STAMPS_PER_CYCLE) + newStampsCount;
       const nextVersion = actualVersion + 1;
 
       const updatedPayload = {
@@ -258,7 +260,7 @@ export async function addStampWithTransaction(
         customerEmail: currentData.customerEmail || '',
         documentNumber: currentData.documentNumber || '',
         phone: currentData.phone || '',
-        branch: currentData.branch || 'Sede Chapinero',
+        branch: currentData.branch && !currentData.branch.includes('Chapinero') ? currentData.branch : 'Calle 5#5-87 detrás de la tarima Juancho Rois',
         stampsCount: newStampsCount,
         totalCyclesCompleted: totalCycles,
         totalVisits,
@@ -391,13 +393,15 @@ export async function fetchAllLoyaltyCards(): Promise<LoyaltyCard[]> {
         customerName: data.customerName || 'Cliente Taju',
         documentNumber: data.documentNumber || '',
         phone: data.phone || '',
-        branch: data.branch || 'Sede Chapinero',
+        branch: data.branch && !data.branch.includes('Chapinero') ? data.branch : 'Calle 5#5-87 detrás de la tarima Juancho Rois',
         memberCode: data.memberCode || `#${docSnap.id.slice(0, 4).toUpperCase()}-TJ`,
         memberSince: data.memberSince || 'Mar 2023',
         loyaltyLevel: data.loyaltyLevel || 'NIVEL GOLD',
         stampsCount: typeof data.stampsCount === 'number' ? data.stampsCount : 0,
         totalCyclesCompleted: typeof data.totalCyclesCompleted === 'number' ? data.totalCyclesCompleted : 0,
-        totalVisits: typeof data.totalVisits === 'number' ? data.totalVisits : 1,
+        totalVisits:
+          ((typeof data.totalCyclesCompleted === 'number' ? data.totalCyclesCompleted : 0) * MAX_STAMPS_PER_CYCLE) +
+          (typeof data.stampsCount === 'number' ? data.stampsCount : 0),
         favoriteDrinkNotes: data.favoriteDrinkNotes,
         lastStampNotes: data.lastStampNotes || 'Americano Doble',
         lastStampTime: data.lastStampTime || 'Hoy 10:24 AM',
@@ -580,34 +584,53 @@ export async function deleteStampHistoryEntry(historyEntryId: string): Promise<v
     await deleteDoc(historyRef);
 
     if (entryCustomerId) {
-      // 3. Obtener todos los registros de historial restantes para este cliente
+      // 3. Obtener todos los registros de historial restantes para este cliente directamente desde el servidor
       const historyCol = collection(db, 'stampHistory');
       const q = query(historyCol, where('customerId', '==', entryCustomerId));
-      const historySnap = await getDocs(q);
+      let historySnap;
+      try {
+        historySnap = await getDocsFromServer(q);
+      } catch (_) {
+        historySnap = await getDocs(q);
+      }
 
       const remainingEntries: { id: string; createdAt: string; data: any }[] = [];
       historySnap.forEach((docSnap) => {
-        remainingEntries.push({
-          id: docSnap.id,
-          createdAt: docSnap.data().createdAt || '',
-          data: docSnap.data(),
-        });
+        if (docSnap.id !== historyEntryId) {
+          remainingEntries.push({
+            id: docSnap.id,
+            createdAt: docSnap.data().createdAt || '',
+            data: docSnap.data(),
+          });
+        }
       });
 
       // Ordenar cronológicamente ascendente (el primer sello consumido primero)
       remainingEntries.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
-      // 4. Re-indexar secuencialmente cada sello restante (1, 2, 3...)
+      // 4. Re-indexar secuencialmente cada sello restante por ciclo (1..8)
       for (let i = 0; i < remainingEntries.length; i++) {
-        const newStampNum = i + 1;
+        const newStampNum = (i % MAX_STAMPS_PER_CYCLE) + 1;
+        const newCycleNum = Math.floor(i / MAX_STAMPS_PER_CYCLE) + 1;
+        const isReward = newStampNum === MAX_STAMPS_PER_CYCLE;
         const entryId = remainingEntries[i].id;
         const updateRef = doc(db, 'stampHistory', entryId);
-        await setDoc(updateRef, { stampNumber: newStampNum }, { merge: true });
+        await setDoc(
+          updateRef,
+          {
+            stampNumber: newStampNum,
+            cycleNumber: newCycleNum,
+            rewardGranted: isReward,
+          },
+          { merge: true }
+        );
       }
 
-      const newStampsCount = remainingEntries.length;
+      const newTotalCyclesCompleted = Math.floor(remainingEntries.length / MAX_STAMPS_PER_CYCLE);
+      const newStampsCount = remainingEntries.length % MAX_STAMPS_PER_CYCLE;
+      const newTotalVisits = remainingEntries.length;
 
-      // 5. Actualizar tarjeta del cliente con el nuevo conteo exacto de sellos
+      // 5. Actualizar tarjeta del cliente con el nuevo conteo exacto de sellos, ciclos y visitas totales
       const cardRef = doc(db, 'loyaltyCards', entryCustomerId);
       const cardSnap = await getDocFromServer(cardRef);
       if (cardSnap.exists()) {
@@ -615,8 +638,21 @@ export async function deleteStampHistoryEntry(historyEntryId: string): Promise<v
         const newVersion = (Number(cardData.version) || 1) + 1;
         const nowIso = new Date().toISOString();
 
+        // Limpiar fechas de sellos superiores al nuevo conteo del ciclo actual
+        const cleanedStampsDates: Record<number, string> = {};
+        if (cardData.stampsDates && typeof cardData.stampsDates === 'object') {
+          for (let s = 1; s <= newStampsCount; s++) {
+            if (cardData.stampsDates[s]) {
+              cleanedStampsDates[s] = cardData.stampsDates[s];
+            }
+          }
+        }
+
         const updatedCardPayload = {
           stampsCount: newStampsCount,
+          totalCyclesCompleted: newTotalCyclesCompleted,
+          totalVisits: newTotalVisits,
+          stampsDates: cleanedStampsDates,
           version: newVersion,
           updatedAt: nowIso,
         };
@@ -631,6 +667,9 @@ export async function deleteStampHistoryEntry(historyEntryId: string): Promise<v
         const memCard = inMemoryCards.find((c) => c.customerId === entryCustomerId);
         if (memCard) {
           memCard.stampsCount = newStampsCount;
+          memCard.totalCyclesCompleted = newTotalCyclesCompleted;
+          memCard.totalVisits = newTotalVisits;
+          memCard.stampsDates = cleanedStampsDates;
           memCard.version = newVersion;
           memCard.updatedAt = nowIso;
           registerCardInMemory(memCard);

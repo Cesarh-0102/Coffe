@@ -95,7 +95,7 @@ export const RewardCelebrationModal: React.FC<RewardCelebrationModalProps> = ({
           <div className="flex items-start space-x-2">
             <CheckCircle2 className="w-4 h-4 text-gray-600 flex-shrink-0 mt-0.5" />
             <p>
-              Tu tarjeta ha vuelto automáticamente a <strong>0 sellos</strong> para iniciar tu próximo ciclo de fidelización en Taju Coffee House.
+              Tu tarjeta ha vuelto automáticamente a <strong>0 sellos</strong> para iniciar tu próximo ciclo de fidelización en Taju Coffe House.
             </p>
           </div>
         </div>

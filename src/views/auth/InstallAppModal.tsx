@@ -71,7 +71,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
             </div>
             <div>
               <h3 className="font-display font-extrabold text-lg text-[#16191C]">
-                Instalar Taju Coffee App
+                Instalar Taju Coffe House
               </h3>
               <p className="text-xs text-gray-500 font-sans">
                 Accede más rápido como una aplicación nativa en tu celular
@@ -133,7 +133,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
                   <span>📱 Tutorial para dispositivos Android (Chrome / Edge)</span>
                 </p>
                 <p className="text-amber-800/80 leading-relaxed">
-                  Puedes instalar Taju Coffee House en segundos para recibir notificaciones y acumular tus sellos sin abrir el navegador.
+                  Puedes instalar Taju Coffe House en segundos para recibir notificaciones y acumular tus sellos sin abrir el navegador.
                 </p>
               </div>
 
@@ -241,7 +241,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
                   <div>
                     <p className="text-xs font-bold text-gray-800">Confirma tocando "Agregar"</p>
                     <p className="text-[11px] text-gray-500 mt-0.5">
-                      En la esquina superior derecha, presiona <span className="font-semibold text-gray-700">"Agregar"</span>. ¡Listo! Ya tendrás Taju Coffee en tu pantalla de inicio de iOS.
+                      En la esquina superior derecha, presiona <span className="font-semibold text-gray-700">"Agregar"</span>. ¡Listo! Ya tendrás Taju Coffe House en tu pantalla de inicio de iOS.
                     </p>
                   </div>
                 </div>

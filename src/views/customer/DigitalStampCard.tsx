@@ -59,8 +59,8 @@ export const DigitalStampCard: React.FC<DigitalStampCardProps> = ({
 
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-xs uppercase font-mono tracking-widest text-gray-400">
-                FIDELIDAD TAJU · SEDE CHAPINERO
+              <span className="text-[11px] uppercase font-mono tracking-wider text-gray-400">
+                TAJU COFFE HOUSE · CALLE 5#5-87 DETRÁS DE LA TARIMA JUANCHO ROIS
               </span>
             </div>
             <h2 className="font-display font-bold text-xl sm:text-2xl text-white tracking-tight">
@@ -110,7 +110,7 @@ export const DigitalStampCard: React.FC<DigitalStampCardProps> = ({
               ✓
             </span>
             <span className="font-medium text-gray-200">
-              Progreso actual: <strong className="text-white">{stampsCount} de {MAX_STAMPS_PER_CYCLE} sellos</strong>
+              Progreso actual
             </span>
           </div>
           <div className="font-mono font-bold text-amber-400 text-sm">

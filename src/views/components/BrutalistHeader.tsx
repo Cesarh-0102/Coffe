@@ -27,23 +27,23 @@ export const BrutalistHeader: React.FC<BrutalistHeaderProps> = ({
     <header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between">
         
-        {/* Logotipo Oficial de Taju Coffee House */}
+        {/* Logotipo Oficial de Taju Coffe House */}
         <div className="flex items-center space-x-3">
           <div className="relative">
             <img
               src="/assets/aistudio/image_4501393a.png"
-              alt="Taju Coffee House Logo"
+              alt="Taju Coffe House Logo"
               className="w-10 h-10 rounded-full object-cover shadow-sm border border-amber-900/20"
             />
           </div>
           <div>
             <div className="flex items-center space-x-2">
               <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#16191C]">
-                Taju Coffee House
+                Taju Coffe House
               </span>
             </div>
-            <p className="text-[10px] font-sans text-[#D8470A] uppercase tracking-widest font-bold">
-              Specialty Coffee · Bogotá
+            <p className="text-[10px] font-sans text-[#D8470A] uppercase tracking-wider font-bold">
+              Calle 5#5-87 detrás de la tarima Juancho Rois
             </p>
           </div>
         </div>
@@ -61,7 +61,7 @@ export const BrutalistHeader: React.FC<BrutalistHeaderProps> = ({
 
           <span className="inline-flex items-center space-x-1 text-xs text-gray-500">
             <MapPin className="w-3.5 h-3.5 text-[#D8470A]" />
-            <span>Sede Chapinero</span>
+            <span>Calle 5#5-87 detrás de la tarima Juancho Rois</span>
           </span>
         </div>
 

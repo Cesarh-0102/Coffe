@@ -131,6 +131,9 @@ export function useAuthController() {
           ...prev,
           user: null,
           loading: false,
+          error: err?.message || prev.error,
+          isAdmin: false,
+          isCustomer: false,
         }));
       }
     });
@@ -160,7 +163,7 @@ export function useAuthController() {
       const message = err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password'
         ? 'Credenciales incorrectas. Verifica tu correo y contraseña.'
         : err.code === 'auth/user-not-found'
-        ? 'Usuario no encontrado en Taju Coffee House.'
+        ? 'Usuario no encontrado en Taju Coffe House.'
         : err.message || 'Error al iniciar sesión.';
       setAuthState((prev) => ({ ...prev, error: message }));
       throw err;

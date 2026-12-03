@@ -103,7 +103,7 @@ function getCustomerWhatsAppUrl(phone: string | undefined, customerName: string)
   // Si es celular en Colombia (10 dígitos que inician con 3), anteponer el prefijo de país 57
   const finalPhone = cleanDigits.length === 10 && cleanDigits.startsWith('3') ? `57${cleanDigits}` : cleanDigits;
   const nombre = (customerName || 'Cliente').trim();
-  const message = `¡Hola ${nombre}! Hemos notado que llevas varios días sin visitarnos en Taju Coffee House. Te recordamos que tienes sellos acumulados, ¡vuelve pronto para seguir sumando y ganar tu premio!`;
+  const message = `¡Hola ${nombre}! Hemos notado que llevas varios días sin visitarnos en Taju Coffe House (Calle 5#5-87 detrás de la tarima Juancho Rois). Te recordamos que tienes sellos acumulados, ¡vuelve pronto para seguir sumando y ganar tu premio!`;
 
   return `https://wa.me/${finalPhone}?text=${encodeURIComponent(message)}`;
 }
@@ -312,7 +312,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
           <div>
             <div className="flex items-center space-x-1.5">
               <h2 className="font-display font-extrabold text-sm text-[#16191C]">
-                Taju POS
+                Taju Coffe House
               </h2>
               <span className="bg-[#FFEDE5] text-[#D8470A] text-[9px] font-extrabold px-2 py-0.2 rounded-full uppercase">
                 {activeSidebarTab === 'scan' && 'Escanear'}
@@ -323,7 +323,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
               </span>
             </div>
             <p className="text-[10px] text-gray-500 font-sans">
-              Barra Principal Este · Bogotá
+              Calle 5#5-87 detrás de la tarima Juancho Rois
             </p>
           </div>
         </div>
@@ -359,10 +359,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                   </div>
                   <div>
                     <h2 className="font-display font-extrabold text-sm text-[#16191C]">
-                      Taju Coffee
+                      Taju Coffe House
                     </h2>
                     <p className="text-[10px] text-[#D8470A] font-bold uppercase tracking-wider">
-                      Menú POS Móvil
+                      Panel de Administración
                     </p>
                   </div>
                 </div>
@@ -471,10 +471,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
             <div className="pt-4 border-t border-gray-100">
               <div className="flex items-center space-x-1.5 text-[10px] font-mono text-emerald-600 font-bold uppercase">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>TERMINAL POS #02 EN LÍNEA</span>
+                <span>TAJU COFFE HOUSE EN LÍNEA</span>
               </div>
               <p className="text-[11px] font-sans font-medium text-gray-700 mt-0.5">
-                Sede Chapinero · Bogotá
+                Calle 5#5-87 detrás de la tarima Juancho Rois
               </p>
             </div>
           </div>
@@ -485,17 +485,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
       <aside className="hidden md:flex w-64 bg-white border-r border-gray-200 flex-col justify-between p-4 flex-shrink-0">
         <div className="space-y-6">
           
-          {/* Logo Taju Coffee Specialty */}
+          {/* Logo Taju Coffe House */}
           <div className="flex items-center space-x-3 px-2">
             <div className="w-10 h-10 rounded-xl bg-[#D8470A] text-white flex items-center justify-center shadow-sm">
               <Coffee className="w-5 h-5" />
             </div>
             <div>
               <h2 className="font-display font-extrabold text-sm text-[#16191C] leading-tight">
-                Taju Coffee
+                Taju Coffe House
               </h2>
               <p className="text-[10px] text-gray-500 font-sans tracking-wide">
-                Specialty Coffee
+                Calle 5#5-87
               </p>
             </div>
           </div>
@@ -584,15 +584,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
           </nav>
         </div>
 
-        {/* Indicador inferior de Terminal */}
+        {/* Indicador inferior de Sede */}
         <div className="pt-4 border-t border-gray-100">
           <div className="bg-gray-50 rounded-xl p-3 border border-gray-200/80">
             <div className="flex items-center space-x-1.5 text-[10px] font-mono text-emerald-600 font-bold uppercase">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>TERMINAL TPV #02</span>
+              <span>TAJU COFFE HOUSE</span>
             </div>
             <p className="text-[11px] font-sans font-medium text-gray-700 mt-0.5">
-              Barra Principal Este
+              Calle 5#5-87 detrás de la tarima Juancho Rois
             </p>
           </div>
         </div>
@@ -616,7 +616,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
 
             <div className="flex items-center space-x-3">
               <span className="text-[11px] font-sans font-medium text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-full">
-                Sede Chapinero
+                Calle 5#5-87 detrás de la tarima Juancho Rois
               </span>
               <button
                 onClick={() => setSuccessBannerDismissed(true)}
@@ -673,7 +673,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
 
                 <div className="inline-flex items-center space-x-1.5 text-[11px] font-sans font-medium text-gray-500 bg-gray-50 border border-gray-200 px-3 py-1 rounded-full">
                   <Touchpad className="w-3.5 h-3.5 text-[#D8470A]" />
-                  <span>Modo pantalla táctil POS activo</span>
+                  <span>Gestión de fidelidad activa</span>
                 </div>
               </div>
 
@@ -850,7 +850,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                           VISITAS TOTALES
                         </span>
                         <div className="font-display font-extrabold text-2xl text-[#16191C] mt-0.5">
-                          {activeCustomer.totalVisits || 1}
+                          {((activeCustomer.totalCyclesCompleted || 0) * 8) + (activeCustomer.stampsCount || 0)}
                         </div>
                         <span className="text-[10px] text-emerald-600 font-medium">
                           +{activeCustomer.stampsCount} este ciclo
@@ -907,7 +907,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                     </div>
                   </div>
 
-                  {/* Tarjeta Información de Terminal POS */}
+                  {/* Tarjeta Información de Sede Taju Coffe House */}
                   <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
                     <div className="flex items-start space-x-3">
                       <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#D8470A] flex-shrink-0">
@@ -915,13 +915,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                       </div>
                       <div>
                         <span className="text-[10px] uppercase font-mono text-gray-400 block">
-                          TERMINAL TAJU POS #02
+                          TAJU COFFE HOUSE · SEDE ÚNICA
                         </span>
                         <h4 className="font-bold text-xs text-[#16191C] mt-0.5">
-                          Sede Chapinero (Cra 7 #54-20)
+                          Calle 5#5-87 detrás de la tarima Juancho Rois
                         </h4>
                         <p className="text-[11px] text-gray-500 font-sans mt-0.5">
-                          Turno Activo: Barista #04 Carlos Mendoza
+                          Programa de Fidelización de Clientes
                         </p>
                       </div>
                     </div>
@@ -1162,7 +1162,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                                 {customer.loyaltyLevel || 'NIVEL GOLD'}
                               </span>
                               <span className="block text-[10px] text-gray-400 mt-0.5">
-                                {customer.branch || 'Sede Chapinero'}
+                                {customer.branch && !customer.branch.includes('Chapinero')
+                                  ? customer.branch
+                                  : 'Calle 5#5-87 detrás de la tarima Juancho Rois'}
                               </span>
                             </td>
 
@@ -1223,9 +1225,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                                     setActiveSidebarTab('scan');
                                   }}
                                   className="btn-taju-primary text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-2xs flex items-center space-x-1 cursor-pointer"
-                                  title="Seleccionar en caja POS"
+                                  title="Seleccionar cliente"
                                 >
-                                  <span>Caja POS</span>
+                                  <span>Ver Tarjeta</span>
                                   <ArrowRight className="w-3 h-3" />
                                 </button>
 
@@ -1538,7 +1540,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
 
                           {/* Detalle */}
                           <td className="py-3 px-4 text-gray-600 font-sans">
-                            {entry.notes || 'Consumo en caja POS'}
+                            {entry.notes || 'Consumo en Taju Coffe House'}
                           </td>
 
                           {/* Monto Comprado */}
@@ -1582,7 +1584,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ user }) 
                     <FileText className="w-4 h-4" />
                   </div>
                   <h2 className="font-display font-extrabold text-xl text-[#16191C]">
-                    Registro y Auditoría de Movimientos POS
+                    Registro y Auditoría de Movimientos
                   </h2>
                 </div>
                 <p className="text-xs text-gray-500 font-sans mt-1">
