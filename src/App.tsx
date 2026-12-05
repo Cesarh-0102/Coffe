@@ -18,6 +18,7 @@ import { LoginView } from './views/auth/LoginView';
 import { ResetPasswordView } from './views/auth/ResetPasswordView';
 import { AdminDashboardView } from './views/admin/AdminDashboardView';
 import { CustomerDashboardView } from './views/customer/CustomerDashboardView';
+import { CompleteGoogleProfileView } from './views/customer/CompleteGoogleProfileView';
 
 export default function App() {
   const [resetCode, setResetCode] = React.useState<string | null>(() => {
@@ -37,6 +38,8 @@ export default function App() {
     loginWithGoogle,
     linkGoogleAccount,
     googleLinkContext,
+    completeGoogleProfile,
+    cancelGoogleRegistration,
     logout,
     resetPassword,
     sendPasswordResetEmail,
@@ -87,7 +90,7 @@ export default function App() {
     );
   }
 
-  // Si no hay usuario autenticado: Pantalla de Login Unificado (Solo acceso para usuarios registrados por el Admin)
+  // Si no hay usuario autenticado: Pantalla de Login Unificado
   if (!user) {
     return (
       <LoginView
@@ -103,7 +106,22 @@ export default function App() {
     );
   }
 
-  // Usuario Autenticado: Detección automática y enrutamiento según rol
+  // Nuevo usuario autenticado con Google:
+  // Antes de mostrar la vista final del cliente, debe llenar los datos faltantes
+  // para completar su registro y emitir su tarjeta.
+  if (user.role === 'customer' && user.profileCompleted === false) {
+    return (
+      <CompleteGoogleProfileView
+        user={user}
+        onComplete={completeGoogleProfile}
+        onCancel={cancelGoogleRegistration}
+        loading={actionLoading}
+        error={error}
+      />
+    );
+  }
+
+  // Usuario Autenticado con Registro Completo: Detección automática y enrutamiento según rol
   return (
     <div className="min-h-screen bg-[#F5F6F8] text-[#16191C] flex flex-col">
       {/* Barra de Navegación Superior */}

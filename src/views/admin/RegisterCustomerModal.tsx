@@ -8,7 +8,7 @@
 
 import React, { useState } from 'react';
 import { CustomerRegistrationPayload } from '../../services/authService';
-import { UserPlus, X, Check, CreditCard, Gift, AlertCircle, Smartphone, Lock, Eye, EyeOff } from 'lucide-react';
+import { UserPlus, X, Check, Gift, AlertCircle, Smartphone, Lock, Eye, EyeOff } from 'lucide-react';
 import { PasswordRequirementsFeedback } from '../components/PasswordRequirementsFeedback';
 import { validatePasswordPolicy } from '../../services/passwordValidator';
 
@@ -40,7 +40,6 @@ export const RegisterCustomerModal: React.FC<RegisterCustomerModalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [birthdayDay, setBirthdayDay] = useState('14');
   const [birthdayMonth, setBirthdayMonth] = useState('Octubre');
-  const [grantWelcomeStamp, setGrantWelcomeStamp] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -79,7 +78,6 @@ export const RegisterCustomerModal: React.FC<RegisterCustomerModalProps> = ({
         phone: phone.trim(),
         birthdayDay,
         birthdayMonth,
-        grantWelcomeStamp,
       });
     } catch (err: any) {
       setFormError(err.message || 'Error registrando cliente en Taju Coffe House.');
@@ -338,46 +336,6 @@ export const RegisterCustomerModal: React.FC<RegisterCustomerModalProps> = ({
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* SECCIÓN 2: Emisión de Tarjeta de Fidelidad */}
-          <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-2xs">
-            <div className="flex items-center space-x-2 pb-3 mb-3 border-b border-gray-100">
-              <div className="w-7 h-7 rounded-lg bg-amber-100 text-[#D8470A] flex items-center justify-center">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-xs uppercase text-[#16191C] tracking-wide">
-                  2. Emisión de Tarjeta de Fidelidad
-                </h3>
-                <p className="text-[10px] text-gray-500 font-sans">
-                  Configuración de bienvenida y activación de billetera
-                </p>
-              </div>
-            </div>
-
-            {/* Checkbox Sello de Bienvenida */}
-            <label className="flex items-start space-x-3 p-3 bg-gray-50 hover:bg-orange-50/50 rounded-xl border border-gray-200 cursor-pointer transition-colors">
-              <input
-                type="checkbox"
-                checked={grantWelcomeStamp}
-                onChange={(e) => setGrantWelcomeStamp(e.target.checked)}
-                className="mt-0.5 w-4 h-4 text-[#D8470A] accent-[#D8470A] rounded"
-              />
-              <div className="flex-1">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold text-gray-800">
-                    Otorgar 1er sello de bienvenida por registro
-                  </span>
-                  <span className="bg-[#D8470A] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase">
-                    +1 SELLO GRATIS
-                  </span>
-                </div>
-                <p className="text-[11px] text-gray-500 font-sans mt-0.5">
-                  El cliente inicia su tarjeta con 1/8 completado para incentivar su segunda visita.
-                </p>
-              </div>
-            </label>
           </div>
 
           {/* Botones de Envío y Cancelación */}

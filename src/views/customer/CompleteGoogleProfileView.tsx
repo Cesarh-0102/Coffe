@@ -19,7 +19,6 @@ import {
   UserCheck,
   Smartphone,
   Gift,
-  CreditCard,
   Check,
   AlertCircle,
   Lock,
@@ -123,7 +122,6 @@ export const CompleteGoogleProfileView: React.FC<CompleteGoogleProfileViewProps>
         birthdayDay,
         birthdayMonth,
         password: cleanPass,
-        grantWelcomeStamp: true,
       });
     } catch (_) {
       // El error es gestionado por el controlador
@@ -139,7 +137,7 @@ export const CompleteGoogleProfileView: React.FC<CompleteGoogleProfileViewProps>
         <div className="text-center mb-6">
           <img
             src="/assets/aistudio/image_4501393a.png"
-            alt="Taju Coffee House"
+            alt="Taju Coffe House"
             className="w-20 h-20 rounded-full mx-auto object-cover shadow-lg border-2 border-amber-900/30 mb-3"
           />
           <span className="inline-flex items-center space-x-1.5 bg-[#FFEDE5] text-[#D8470A] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -330,18 +328,6 @@ export const CompleteGoogleProfileView: React.FC<CompleteGoogleProfileViewProps>
               </div>
 
               <PasswordRequirementsFeedback password={password} showAlways={true} />
-            </div>
-
-            {/* Sello de bienvenida informativo */}
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#D8470A] flex items-center justify-center flex-shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div className="text-xs text-gray-600">
-                Al completar tu registro recibirás automáticamente tu{' '}
-                <strong className="text-[#D8470A]">1er sello de bienvenida gratis</strong> en tu tarjeta
-                digital.
-              </div>
             </div>
 
             {/* Botones de Acción */}

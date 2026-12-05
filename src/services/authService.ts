@@ -67,7 +67,6 @@ export interface CustomerRegistrationPayload {
   phone?: string;
   birthdayDay?: string | number;
   birthdayMonth?: string;
-  grantWelcomeStamp?: boolean;
 }
 
 export interface GoogleProfileCompletionPayload {
@@ -78,7 +77,6 @@ export interface GoogleProfileCompletionPayload {
   birthdayDay: string | number;
   birthdayMonth: string;
   password?: string;
-  grantWelcomeStamp?: boolean;
 }
 
 /**
@@ -215,8 +213,8 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
       loyaltyLevel: existingCardData?.loyaltyLevel || 'NIVEL GOLD',
       stampsCount: typeof existingCardData?.stampsCount === 'number' ? existingCardData.stampsCount : (matchedUserData?.stampsCount || 0),
       totalCyclesCompleted: typeof existingCardData?.totalCyclesCompleted === 'number' ? existingCardData.totalCyclesCompleted : 0,
-      totalVisits: typeof existingCardData?.totalVisits === 'number' ? existingCardData.totalVisits : 1,
-      stampsDates: existingCardData?.stampsDates || { 1: 'Bienvenida' },
+      totalVisits: typeof existingCardData?.totalVisits === 'number' ? existingCardData.totalVisits : 0,
+      stampsDates: existingCardData?.stampsDates || {},
       version: (existingCardData?.version || 1) + 1,
       password: profile.password,
       createdAt: existingCardData?.createdAt || nowIso,
@@ -251,15 +249,21 @@ export async function linkOrRetrieveGoogleUserProfile(firebaseUser: FirebaseUser
     return adminProfile;
   }
 
-  // 4. CASO: Correo NO registrado en la base de datos por el Administrador
-  // No se permite el acceso ni se muestra formulario de registro; se cierra la sesión inmediatamente.
-  try {
-    await signOut(auth);
-  } catch (_) {}
+  // 4. CASO: Usuario nuevo que no existía en la base de datos
+  // Se dirige al formulario de registro para completar sus datos y crear su tarjeta (con 0 sellos).
+  const newProfile: UserProfile = {
+    uid: googleUid,
+    email: googleEmail,
+    displayName: googleDisplayName || 'Cliente Taju',
+    role: 'customer',
+    loyaltyLevel: 'NIVEL GOLD',
+    memberSince: 'Mar 2023',
+    authProvider: 'google',
+    profileCompleted: false,
+    createdAt: nowIso,
+  };
 
-  throw new Error(
-    `El correo "${googleEmail}" no se encuentra registrado en la base de datos de Taju Coffe House. Solo los usuarios registrados por el administrador pueden ingresar.`
-  );
+  return newProfile;
 }
 
 export async function getOrCreateUserProfile(firebaseUser: FirebaseUser): Promise<UserProfile> {
@@ -300,17 +304,11 @@ export async function initializeLoyaltyCardForCustomer(
   options?: {
     documentNumber?: string;
     phone?: string;
-    grantWelcomeStamp?: boolean;
     birthdayDay?: string | number;
     birthdayMonth?: string;
   }
 ): Promise<void> {
   const cardRef = doc(db, 'loyaltyCards', customerId);
-  const initialStamps = options?.grantWelcomeStamp ? 1 : 0;
-  const stampsDates: Record<number, string> = {};
-  if (initialStamps === 1) {
-    stampsDates[1] = 'Bienvenida';
-  }
 
   const cleanDoc = options?.documentNumber || 'CC •••• 7821';
   const shortCode = cleanDoc.replace(/\D/g, '').slice(-4) || customerId.slice(0, 4).toUpperCase();
@@ -326,10 +324,10 @@ export async function initializeLoyaltyCardForCustomer(
     memberCode: `#${shortCode}-TJ`,
     memberSince: 'Mar 2023',
     loyaltyLevel: 'NIVEL GOLD',
-    stampsCount: initialStamps,
+    stampsCount: 0,
     totalCyclesCompleted: 0,
-    totalVisits: initialStamps,
-    stampsDates,
+    totalVisits: 0,
+    stampsDates: {},
     version: 1, // OCC inicial
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -347,7 +345,7 @@ export async function initializeLoyaltyCardForCustomer(
 }
 
 /**
- * Registro de cliente desde el POS o desde la web
+ * Registro de cliente desde el administrador o desde la web
  * Crea directamente el registro en Firestore sin depender de proveedores de autenticación restringidos
  */
 export async function registerCustomer(payload: CustomerRegistrationPayload): Promise<UserProfile> {
@@ -360,7 +358,6 @@ export async function registerCustomer(payload: CustomerRegistrationPayload): Pr
     phone = '',
     birthdayDay,
     birthdayMonth,
-    grantWelcomeStamp = false,
   } = payload;
 
   const rawPassword = (password && password.trim()) || 'TajuCoffee2026!';
@@ -462,7 +459,6 @@ export async function registerCustomer(payload: CustomerRegistrationPayload): Pr
   await initializeLoyaltyCardForCustomer(finalUid, profile.email, profile.displayName, {
     documentNumber: profile.documentNumber,
     phone: profile.phone,
-    grantWelcomeStamp,
     birthdayDay,
     birthdayMonth,
   });
@@ -716,7 +712,7 @@ export async function loginWithEmail(identifier: string, pass: string): Promise<
     }
   }
 
-  throw new Error(`No se encontró ningún cliente registrado con el correo o la cédula "${cleanId}". Solo los usuarios registrados por el administrador pueden ingresar.`);
+  throw new Error(`No se encontró ningún cliente registrado con el correo o la cédula "${cleanId}". Verifica tus datos o presiona "Continuar con Google" para registrarte.`);
 }
 
 /**
@@ -809,37 +805,91 @@ export async function sendResetPasswordEmail(identifierOrEmail: string): Promise
     throw new Error('Por favor ingresa tu correo electrónico o número de cédula.');
   }
 
-  let cleanEmail = cleanInput.toLowerCase();
-  let displayName = 'Cliente Taju';
+  const lowerInput = cleanInput.toLowerCase();
+  const digits = cleanInput.replace(/\D/g, '');
+  const cleanLowerId = lowerInput.replace(/^(cc|doc|cedula)\s*/i, '').trim();
 
-  // Buscar en Firestore para encontrar los datos del cliente
+  let cleanEmail = '';
+  let displayName = 'Cliente Taju';
+  let isRegisteredUser = false;
+
+  // Buscar estrictamente en Firestore ('users' y 'loyaltyCards') para verificar que el usuario esté registrado
   try {
     const usersCol = collection(db, 'users');
-    const snapshot = await getDocsFromServer(usersCol);
-    const digits = cleanInput.replace(/\D/g, '');
+    let usersSnap;
+    try {
+      usersSnap = await getDocsFromServer(usersCol);
+    } catch (_) {
+      usersSnap = await getDocs(usersCol);
+    }
 
-    snapshot.forEach((docSnap) => {
+    for (const docSnap of usersSnap.docs) {
       const data = docSnap.data();
-      const uEmail = (data.email || '').toLowerCase();
-      const uDocNum = (data.documentNumber || '').replace(/\D/g, '');
-      const docId = docSnap.id.toLowerCase();
+      if (data.profileCompleted === false) continue;
+
+      const uEmail = (data.email || '').toLowerCase().trim();
+      const uUsername = (data.username || '').toLowerCase().trim();
+      const uDocRaw = (data.documentNumber || '').toLowerCase().trim();
+      const uDocDigits = uDocRaw.replace(/\D/g, '').trim();
+      const docId = docSnap.id.toLowerCase().trim();
 
       if (
-        uEmail === cleanEmail ||
-        docId === cleanEmail ||
-        (digits.length >= 4 && uDocNum.length >= 4 && uDocNum.includes(digits))
+        (uEmail && uEmail === lowerInput) ||
+        (uUsername && uUsername === lowerInput) ||
+        docId === lowerInput ||
+        (digits.length >= 4 && (uDocDigits === digits || docId === `cust_${digits}`)) ||
+        (uDocRaw && (uDocRaw === lowerInput || uDocRaw === cleanLowerId))
       ) {
-        if (data.email) cleanEmail = data.email.toLowerCase();
+        isRegisteredUser = true;
+        if (data.email) cleanEmail = data.email.trim().toLowerCase();
         if (data.displayName) displayName = data.displayName;
+        break;
       }
-    });
+    }
+
+    if (!isRegisteredUser) {
+      const cardsCol = collection(db, 'loyaltyCards');
+      let cardsSnap;
+      try {
+        cardsSnap = await getDocsFromServer(cardsCol);
+      } catch (_) {
+        cardsSnap = await getDocs(cardsCol);
+      }
+
+      for (const cardDoc of cardsSnap.docs) {
+        const cdata = cardDoc.data();
+        const cEmail = (cdata.customerEmail || '').toLowerCase().trim();
+        const cDocRaw = (cdata.documentNumber || '').toLowerCase().trim();
+        const cDocDigits = cDocRaw.replace(/\D/g, '').trim();
+        const cid = cardDoc.id.toLowerCase().trim();
+
+        if (
+          (cEmail && cEmail === lowerInput) ||
+          cid === lowerInput ||
+          (digits.length >= 4 && (cDocDigits === digits || cid === `cust_${digits}`)) ||
+          (cDocRaw && (cDocRaw === lowerInput || cDocRaw === cleanLowerId))
+        ) {
+          isRegisteredUser = true;
+          if (cdata.customerEmail) cleanEmail = cdata.customerEmail.trim().toLowerCase();
+          if (cdata.customerName) displayName = cdata.customerName;
+          break;
+        }
+      }
+    }
   } catch (err) {
     console.warn('[sendResetPasswordEmail] Error consultando Firestore:', err);
+    throw new Error('No fue posible verificar tus datos en la base de datos. Inténtalo de nuevo.');
+  }
+
+  if (!isRegisteredUser) {
+    throw new Error(
+      `El correo o cédula "${cleanInput}" no se encuentra registrado en Taju Coffe House. No se envió ningún correo.`
+    );
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(cleanEmail)) {
-    throw new Error('El formato del correo electrónico ingresado no es válido (ejemplo: cliente@correo.com).');
+  if (!cleanEmail || !emailRegex.test(cleanEmail)) {
+    throw new Error('La cuenta encontrada no tiene un correo electrónico válido registrado.');
   }
 
   // Idioma en español
@@ -1143,7 +1193,6 @@ export async function completeGoogleCustomerProfile(
     birthdayDay,
     birthdayMonth,
     password,
-    grantWelcomeStamp = true,
   } = payload;
 
   const cleanName = (displayName || '').trim();
@@ -1226,9 +1275,21 @@ export async function completeGoogleCustomerProfile(
 
     // Obtener datos actuales del documento en 'users/{uid}'
     const userDocRef = doc(db, 'users', uid);
-    const currentSnap = await getDocFromServer(userDocRef);
-    const existingData = currentSnap.exists() ? currentSnap.data() : {};
-    const userEmail = existingData.email || auth.currentUser?.email || '';
+    let existingData: any = {};
+    try {
+      const currentSnap = await getDocFromServer(userDocRef);
+      if (currentSnap.exists()) {
+        existingData = currentSnap.data();
+      }
+    } catch (_) {
+      try {
+        const fallbackSnap = await getDoc(userDocRef);
+        if (fallbackSnap.exists()) {
+          existingData = fallbackSnap.data();
+        }
+      } catch (_) {}
+    }
+    const userEmail = (existingData.email || auth.currentUser?.email || '').trim().toLowerCase();
     const nowIso = new Date().toISOString();
 
     const completedProfile: UserProfile = {
@@ -1269,10 +1330,10 @@ export async function completeGoogleCustomerProfile(
       memberCode: existingCardData?.memberCode || `#${cleanDocDigits.slice(-4) || uid.slice(0, 4).toUpperCase()}-TJ`,
       memberSince: existingCardData?.memberSince || 'Mar 2023',
       loyaltyLevel: existingCardData?.loyaltyLevel || 'NIVEL GOLD',
-      stampsCount: existingCardData?.stampsCount !== undefined ? existingCardData.stampsCount : (grantWelcomeStamp ? 1 : 0),
+      stampsCount: existingCardData?.stampsCount !== undefined ? existingCardData.stampsCount : 0,
       totalCyclesCompleted: existingCardData?.totalCyclesCompleted || 0,
-      totalVisits: existingCardData?.totalVisits !== undefined ? existingCardData.totalVisits : (grantWelcomeStamp ? 1 : 0),
-      stampsDates: existingCardData?.stampsDates || (grantWelcomeStamp ? { 1: 'Bienvenida' } : {}),
+      totalVisits: existingCardData?.totalVisits !== undefined ? existingCardData.totalVisits : 0,
+      stampsDates: existingCardData?.stampsDates || {},
       version: (existingCardData?.version || 0) + 1,
       createdAt: existingCardData?.createdAt || nowIso,
       updatedAt: nowIso,

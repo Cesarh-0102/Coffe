@@ -451,7 +451,6 @@ export function useAdminController(adminUser: UserProfile | null) {
       phone?: string;
       birthdayDay?: string | number;
       birthdayMonth?: string;
-      grantWelcomeStamp?: boolean;
     }
   ) => {
     setActionSubmitting(true);
